@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Field Labs — AI Coding Crash Course</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --bg: #0a0a0a; --panel: #111; --ink: #f5f5f0; --muted: #9d9d98;
+        --line: #343434; --red: #ff4a3d; --yellow: #f5c842; --blue: #79a9ff;
+        --green: #b6e878; --sans: "Space Grotesk", system-ui, sans-serif;
+        --mono: "IBM Plex Mono", monospace;
+      }
+      * { box-sizing: border-box; }
+      body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 var(--sans); }
+      a { color: var(--ink); }
+      a:focus-visible { outline: 2px solid var(--yellow); outline-offset: 3px; }
+      .skip { position: absolute; left: -9999px; top: 0; background: var(--ink); color: var(--bg); padding: 8px 12px; z-index: 10; }
+      .skip:focus { left: 12px; }
+      .wrap { width: min(1160px, calc(100% - 40px)); margin: auto; }
+      header { padding: 64px 0 40px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; }
+      .eyebrow { color: var(--red); font: 600 .68rem var(--mono); letter-spacing: .16em; text-transform: uppercase; margin-bottom: 12px; }
+      h1 { font-size: clamp(2.8rem, 7vw, 6.2rem); line-height: .88; letter-spacing: -.085em; font-weight: 600; margin: 0 0 18px; max-width: 740px; }
+      h1 span { color: var(--red); }
+      p { color: var(--muted); margin: 7px 0; }
+      strong { color: var(--ink); }
+      code { font: .78rem var(--mono); color: var(--ink); }
+      .badge { border: 1px solid var(--ink); padding: 9px 13px; font: .72rem var(--mono); white-space: nowrap; }
+      .summary-grid { margin-top: 32px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); }
+      .summary-cell { background: var(--panel); padding: 18px; }
+      .summary-cell .label { font: 600 .68rem var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: .1em; }
+      .summary-cell .val { font-size: 1.4rem; letter-spacing: -.04em; margin-top: 4px; }
+      .thread { position: relative; margin-top: 56px; padding-left: 36px; border-left: 2px solid var(--line); }
+      .thread::before { content: ""; position: absolute; left: -7px; top: 0; width: 12px; height: 12px; background: var(--red); }
+      .lesson-card { margin-bottom: 40px; display: grid; grid-template-columns: 1fr auto; gap: 20px; align-items: start; }
+      .lesson-num { position: absolute; left: -52px; top: 2px; width: 30px; height: 30px; display: grid; place-items: center; font: 600 .68rem var(--mono); background: var(--bg); border: 1px solid var(--line); }
+      .lesson-card article { background: var(--panel); border: 1px solid var(--line); padding: 22px; position: relative; }
+      .lesson-card article:hover { border-color: #555; }
+      .lesson-header { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+      .lesson-title { font-size: 1.3rem; letter-spacing: -.035em; margin: 0 0 6px; }
+      .tag { font: .65rem var(--mono); padding: 3px 7px; border: 1px solid var(--line); color: var(--muted); }
+      .concepts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+      .concept-pill { font: .65rem var(--mono); padding: 4px 8px; border-left: 3px solid var(--red); background: #ffffff08; color: var(--ink); }
+      .lesson-card:nth-child(2) .concept-pill { border-color: var(--yellow); }
+      .lesson-card:nth-child(3) .concept-pill { border-color: var(--blue); }
+      .open-btn { display: inline-flex; align-items: center; gap: 8px; margin-top: 16px; padding: 10px 14px; border: 1px solid var(--ink); background: transparent; color: var(--ink); font: 600 .72rem var(--mono); text-decoration: none; }
+      .open-btn:hover { background: var(--ink); color: var(--bg); }
+      .lesson-aside { padding: 16px; background: #0d0d0d; border: 1px solid var(--line); font: .72rem var(--mono); color: var(--muted); min-width: 180px; max-width: 200px; }
+      .lesson-aside b { display: block; color: var(--ink); margin-bottom: 6px; }
+      .connector { position: relative; margin-left: -6px; height: 32px; }
+      .connector::after { content: "▼"; position: absolute; left: -7px; color: var(--line); font-size: .7rem; top: 8px; }
+      .connector-label { font: .65rem var(--mono); color: var(--muted); padding-left: 14px; line-height: 32px; }
+      .callout { margin-top: 54px; background: var(--ink); color: var(--bg); padding: 24px; }
+      .callout p { color: #4e4e4b; margin: 0; }
+      .callout strong { color: var(--bg); }
+      footer { padding: 12px 0 48px; color: #888; text-align: center; font: .7rem var(--mono); }
+      @media (max-width: 800px) {
+        header { display: block; }
+        header .badge { display: inline-block; margin-top: 16px; }
+        .summary-grid { grid-template-columns: 1fr 1fr; }
+        .lesson-card { grid-template-columns: 1fr; }
+        .lesson-aside { max-width: 100%; }
+      }
+      @media (max-width: 480px) {
+        .summary-grid { grid-template-columns: 1fr; }
+      }
+    </style>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <main id="main" class="wrap">
+
+      <header>
+        <div>
+          <div class="eyebrow">AI coding crash course · concepts section</div>
+          <h1>All the<br /><span>field labs.</span></h1>
+          <p>Three self-contained, learner-led companions. One scenario runs through all of them.</p>
+        </div>
+        <div class="badge">03 labs · one thread</div>
+      </header>
+
+      <div class="summary-grid" role="list" aria-label="Lab overview">
+        <div class="summary-cell" role="listitem"><div class="label">Labs built</div><div class="val">3</div></div>
+        <div class="summary-cell" role="listitem"><div class="label">Key terms</div><div class="val">8</div></div>
+        <div class="summary-cell" role="listitem"><div class="label">Scenarios</div><div class="val">1</div></div>
+        <div class="summary-cell" role="listitem"><div class="label">Anchor task</div><div class="val"><code>compliments.md</code></div></div>
+      </div>
+
+      <nav class="thread" aria-label="Lab sequence">
+
+        <div class="connector-label" style="margin-top:24px; padding-left:14px; font:.65rem var(--mono); color:var(--muted);">Start here</div>
+
+        <div class="lesson-card">
+          <article aria-label="Lab 04: Turns and Model Provider Requests">
+            <span class="lesson-num" aria-hidden="true">04</span>
+            <div class="lesson-header">
+              <h2 class="lesson-title">Turns and Model Provider Requests</h2>
+              <span class="tag">field lab 04</span>
+            </div>
+            <p>A model provider request is one round trip. A turn is everything from your message to the agent's final answer — and it can contain many requests.</p>
+            <div class="concepts" aria-label="Key concepts">
+              <span class="concept-pill">model provider request</span>
+              <span class="concept-pill">tool call</span>
+              <span class="concept-pill">tool result</span>
+              <span class="concept-pill">turn</span>
+            </div>
+            <a href="turns-lab.html" class="open-btn">Open lab →</a>
+          </article>
+          <div class="lesson-aside" aria-label="What you do in this lab">
+            <b>What you do</b>
+            Start the request logger. Say hello to your agent. Find your message in the log. Watch a tool call and tool result appear.
+          </div>
+        </div>
+
+        <div class="connector" aria-hidden="true"><span class="connector-label">builds on lab 04</span></div>
+
+        <div class="lesson-card">
+          <article aria-label="Lab 05: Sessions and Context">
+            <span class="lesson-num" aria-hidden="true">05</span>
+            <div class="lesson-header">
+              <h2 class="lesson-title">Sessions and Context</h2>
+              <span class="tag">field lab 05</span>
+            </div>
+            <p>A session is all the turns you've had so far. Context is what gets assembled and sent with each request — and it never starts at zero.</p>
+            <div class="concepts" aria-label="Key concepts">
+              <span class="concept-pill">session</span>
+              <span class="concept-pill">context</span>
+              <span class="concept-pill">system prompt</span>
+              <span class="concept-pill">context window</span>
+            </div>
+            <a href="sessions-context-lab.html" class="open-btn">Open lab →</a>
+          </article>
+          <div class="lesson-aside" aria-label="What you do in this lab">
+            <b>What you do</b>
+            Open a real request log. Find the system prompt. Toggle context blocks. Notice what the model would lose without each one.
+          </div>
+        </div>
+
+        <div class="connector" aria-hidden="true"><span class="connector-label">brings it all together</span></div>
+
+        <div class="lesson-card">
+          <article aria-label="Lab 06: Mental Models Cascade">
+            <span class="lesson-num" aria-hidden="true">06</span>
+            <div class="lesson-header">
+              <h2 class="lesson-title">Mental Models Cascade</h2>
+              <span class="tag">field lab 06</span>
+            </div>
+            <p>Six progressive stages using one anchor scenario. Environment, harness, agent, model — each layer builds on the last until the whole system makes sense.</p>
+            <div class="concepts" aria-label="Key concepts">
+              <span class="concept-pill">four actors</span>
+              <span class="concept-pill">non-determinism</span>
+              <span class="concept-pill">requests in a turn</span>
+              <span class="concept-pill">context viewport</span>
+            </div>
+            <a href="mental-models-cascade.html" class="open-btn">Open lab →</a>
+          </article>
+          <div class="lesson-aside" aria-label="What you do in this lab">
+            <b>What you do</b>
+            Predict before each reveal. Trace a file-write from message to disk. Name every part of the final synthesis.
+          </div>
+        </div>
+
+      </nav>
+
+      <div class="callout">
+        <p><strong>One thread.</strong> The same task — writing <code style="color:#4e4e4b">compliments.md</code> — runs through all three labs. By the time you finish lab 06 you should be able to trace that single message through every layer of the system and name what each part does.</p>
+      </div>
+
+      <footer>The model proposes. The harness coordinates. The environment changes. The session remembers what gets sent forward.</footer>
+    </main>
+  </body>
+</html>

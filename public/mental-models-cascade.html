@@ -1,0 +1,510 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Mental Models Cascade — Field Lab</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <style>
+      :root { --bg:#0a0a0a; --panel:#111; --ink:#f5f5f0; --muted:#9d9d98; --line:#343434; --red:#ff4a3d; --yellow:#f5c842; --blue:#79a9ff; --green:#b6e878; --sans:"Space Grotesk",system-ui,sans-serif; --mono:"IBM Plex Mono",monospace; }
+      * { box-sizing:border-box; }
+      body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.5 var(--sans); }
+      a { color:var(--ink); }
+      a:focus-visible, button:focus-visible, input:focus-visible { outline:2px solid var(--yellow); outline-offset:2px; }
+      .skip { position:absolute; left:-9999px; top:0; background:var(--ink); color:var(--bg); padding:8px 12px; z-index:10; }
+      .skip:focus { left:12px; }
+      .wrap { width:min(1160px,calc(100% - 40px)); margin:auto; }
+      header { padding:64px 0 36px; border-bottom:1px solid var(--line); display:flex; justify-content:space-between; gap:24px; align-items:end; }
+      .eyebrow { color:var(--red); font:600 .68rem var(--mono); letter-spacing:.16em; text-transform:uppercase; }
+      h1 { max-width:780px; margin:14px 0 18px; font-size:clamp(2.6rem,7vw,6rem); line-height:.9; letter-spacing:-.085em; font-weight:600; }
+      h1 span { color:var(--red); }
+      h2 { margin:0 0 8px; font-size:1.65rem; letter-spacing:-.045em; }
+      h3 { margin:0 0 6px; font-size:1.02rem; }
+      p { margin:7px 0; color:var(--muted); }
+      strong { color:var(--ink); }
+      code { font:.78rem var(--mono); color:var(--ink); }
+      .badge { border:1px solid var(--ink); padding:9px 12px; font:.72rem var(--mono); white-space:nowrap; transform:rotate(-1.5deg); }
+      .hero { margin-top:28px; display:grid; grid-template-columns:1.2fr .8fr; gap:1px; background:var(--line); border:1px solid var(--line); }
+      .panel { background:var(--panel); border:1px solid var(--line); padding:24px; }
+      .hero .panel { border:0; }
+      .hero .panel:first-child { background:var(--ink); color:var(--bg); }
+      .hero .panel:first-child p { color:#4e4e4b; }
+      .big { font-size:2.4rem; line-height:1; letter-spacing:-.07em; margin:10px 0 6px; }
+      .section-head { display:flex; justify-content:space-between; align-items:end; gap:14px; margin:48px 0 14px; }
+      .kicker { color:var(--muted); font:.72rem var(--mono); }
+      .progress-wrap { margin:24px 0 0; }
+      progress { width:100%; height:8px; appearance:none; border:none; background:#292929; }
+      progress::-webkit-progress-bar { background:#292929; }
+      progress::-webkit-progress-value { background:var(--red); }
+      progress::-moz-progress-bar { background:var(--red); }
+      .stage-nav { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+      .stage-nav button { border:1px solid var(--line); background:transparent; color:var(--muted); padding:6px 10px; font:.68rem var(--mono); }
+      .stage-nav button[aria-current="step"] { border-color:var(--ink); color:var(--ink); background:#ffffff10; }
+      .stage { display:none; }
+      .stage.active { display:block; }
+      figure { margin:0; }
+      figcaption { margin-top:10px; color:var(--muted); font:.78rem var(--mono); }
+      .diagram { border:1px solid var(--line); background:#0d0d0d; padding:18px; overflow:auto; }
+      .layers { display:grid; gap:10px; }
+      .layer { border:2px solid var(--line); padding:14px; position:relative; }
+      .layer.env { border-color:var(--green); }
+      .layer.harness { border-color:var(--yellow); margin:0 14px; }
+      .layer.agent { border-color:var(--blue); margin:0 28px; }
+      .layer.model { border-color:var(--red); margin:0 42px; text-align:center; }
+      .layer-label { font:.68rem var(--mono); letter-spacing:.12em; text-transform:uppercase; }
+      .layer.env .layer-label { color:var(--green); }
+      .layer.harness .layer-label { color:var(--yellow); }
+      .layer.agent .layer-label { color:var(--blue); }
+      .layer.model .layer-label { color:var(--red); }
+      .misconception { margin-top:14px; padding:10px 12px; border-left:4px solid var(--red); background:#ffffff08; font:.78rem var(--mono); color:var(--ink); }
+      .trace { display:grid; gap:8px; }
+      .trace-step { display:grid; grid-template-columns:120px 1fr; gap:12px; align-items:center; padding:10px 0; border-bottom:1px solid var(--line); opacity:.35; }
+      .trace-step.on { opacity:1; }
+      .trace-step .actor { font:.68rem var(--mono); text-transform:uppercase; }
+      .stamp { display:inline-block; margin-top:8px; padding:4px 8px; border:1px solid var(--green); color:var(--green); font:.68rem var(--mono); opacity:0; }
+      .stamp.on { opacity:1; }
+      .branch { display:grid; grid-template-columns:1fr 1fr; gap:1px; background:var(--line); border:1px solid var(--line); margin-top:12px; }
+      .branch-card { background:var(--panel); padding:14px; opacity:.4; }
+      .branch-card.on { opacity:1; }
+      .branch-card.ghost { opacity:.25; }
+      .branch-card b { display:block; margin-bottom:6px; font:.72rem var(--mono); }
+      .swim { display:grid; gap:6px; margin-top:10px; }
+      .lane { display:grid; grid-template-columns:110px 1fr; gap:10px; align-items:start; padding:8px 0; border-bottom:1px solid var(--line); }
+      .lane-name { font:.68rem var(--mono); color:var(--muted); text-transform:uppercase; padding-top:4px; }
+      .lane-body { min-height:34px; }
+      .pill { display:inline-block; margin:0 6px 6px 0; padding:5px 8px; border:1px solid var(--line); font:.72rem var(--mono); opacity:.35; }
+      .pill.on { opacity:1; border-color:var(--ink); }
+      .pill.req1.on { border-color:var(--blue); color:var(--blue); }
+      .pill.req2.on { border-color:var(--yellow); color:var(--yellow); }
+      .pill.turn-bracket { border-color:var(--red); color:var(--red); }
+      .context-stack { display:grid; gap:8px; margin-top:12px; }
+      .ctx-layer { border-left:4px solid var(--line); padding:8px 12px; background:#ffffff06; opacity:.35; }
+      .ctx-layer.on { opacity:1; }
+      .ctx-layer:nth-child(1) { border-color:var(--red); }
+      .ctx-layer:nth-child(2) { border-color:var(--yellow); }
+      .ctx-layer:nth-child(3) { border-color:var(--blue); }
+      .ctx-layer:nth-child(4) { border-color:var(--green); }
+      .ctx-layer:nth-child(5) { border-color:var(--ink); }
+      .ctx-layer label { display:flex; gap:10px; align-items:start; cursor:pointer; font:.82rem var(--mono); color:var(--muted); }
+      .ctx-layer input { margin-top:2px; accent-color:var(--red); }
+      .ctx-layer:has(input:checked) { opacity:1; border-left-width:6px; }
+      .predict { margin-top:18px; padding-top:16px; border-top:1px solid var(--line); }
+      .predict fieldset { border:0; margin:0; padding:0; }
+      .predict legend { font:.72rem var(--mono); color:var(--red); margin-bottom:8px; }
+      .predict label { display:block; margin:8px 0; padding:8px 10px; border:1px solid var(--line); color:var(--muted); cursor:pointer; font-size:.9rem; }
+      .predict label:hover { border-color:var(--ink); color:var(--ink); }
+      .predict input { margin-right:8px; accent-color:var(--red); }
+      .feedback { min-height:22px; margin-top:8px; font:.75rem var(--mono); color:var(--muted); }
+      .feedback.good { color:var(--green); }
+      .feedback.oops { color:var(--red); }
+      .controls { display:flex; flex-wrap:wrap; gap:8px; margin-top:16px; }
+      .btn { border:1px solid var(--ink); background:transparent; color:var(--ink); padding:8px 12px; font:600 .72rem var(--mono); }
+      .btn:hover { background:var(--ink); color:var(--bg); }
+      .btn.secondary { border-color:var(--line); color:var(--muted); }
+      .btn.secondary:hover { background:#ffffff12; color:var(--ink); }
+      output { display:block; margin-top:10px; font:.72rem var(--mono); color:var(--yellow); min-height:18px; }
+      .synthesis { margin-top:48px; }
+      .follow-up { margin:48px 0 24px; display:grid; grid-template-columns:repeat(3,1fr); gap:1px; background:var(--line); border:1px solid var(--line); }
+      .follow-up a { display:block; padding:16px; background:var(--panel); text-decoration:none; font-size:.88rem; }
+      .follow-up a:hover { background:#ffffff10; }
+      .follow-up small { display:block; margin-top:6px; color:var(--muted); font:.68rem var(--mono); }
+      footer { padding:12px 0 42px; color:#888; text-align:center; font:.7rem var(--mono); }
+      .noscript-note { margin:18px 0; padding:14px 16px; border:1px solid var(--yellow); background:#ffffff08; color:var(--ink); font:.82rem var(--mono); }
+      .synthesis-map { margin-top:18px; border:1px solid var(--line); padding:16px; background:#0d0d0d; display:none; }
+      .synthesis-map.on { display:block; }
+      .synthesis-map ol { margin:0; padding-left:20px; color:var(--muted); font:.82rem var(--mono); }
+      .synthesis-map li { margin:6px 0; }
+      .sr-live { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+      noscript .stage { display:block !important; }
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after { animation-duration:0.01ms !important; animation-iteration-count:1 !important; transition-duration:0.01ms !important; scroll-behavior:auto !important; }
+      }
+      @media (forced-colors: active) {
+        .layer, .pill, .ctx-layer, .btn, .predict label { border-width:2px; }
+      }
+      @media (max-width:800px) {
+        header, .hero, .branch, .follow-up { display:block; }
+        header .badge { display:inline-block; margin-top:16px; }
+        .layer.harness, .layer.agent, .layer.model { margin-left:0; margin-right:0; }
+        .trace-step { grid-template-columns:1fr; }
+        .lane { grid-template-columns:1fr; }
+      }
+    </style>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to lesson</a>
+    <noscript><p class="noscript-note wrap">JavaScript is off. All six stages appear in order below. Read top to bottom.</p></noscript>
+    <div class="sr-live" aria-live="polite" id="liveStatus"></div>
+    <main id="main" class="wrap">
+      <header>
+        <div>
+          <div class="eyebrow">AI coding crash course · field lab 06</div>
+          <h1>One message.<br /><span>Four layers.</span></h1>
+          <p>Follow one task through every mental model: actors, variability, requests, turns, sessions, and context.</p>
+        </div>
+        <div class="badge">one scenario · six stages</div>
+      </header>
+
+      <section class="hero" aria-labelledby="anchor-title">
+        <div class="panel">
+          <div class="eyebrow">Anchor task</div>
+          <div class="big" id="anchor-title">Write <code>compliments.md</code></div>
+          <p>Every diagram in this lab uses the same request. Watch how one sentence grows into a full system story.</p>
+        </div>
+        <div class="panel">
+          <h2>Your path</h2>
+          <p>Six stages. One reveal at a time. Predict before you advance.</p>
+          <div class="progress-wrap">
+            <label for="lessonProgress" class="kicker">Progress</label>
+            <progress id="lessonProgress" value="1" max="6">Stage 1 of 6</progress>
+            <nav class="stage-nav" aria-label="Lesson stages">
+              <button type="button" data-goto="1" aria-current="step">01 task</button>
+              <button type="button" data-goto="2">02 actors</button>
+              <button type="button" data-goto="3">03 trace</button>
+              <button type="button" data-goto="4">04 variance</button>
+              <button type="button" data-goto="5">05 requests</button>
+              <button type="button" data-goto="6">06 context</button>
+            </nav>
+          </div>
+        </div>
+      </section>
+
+      <section class="stage active" id="stage-1" aria-labelledby="s1-title">
+        <div class="section-head"><div><div class="eyebrow">Stage 01</div><h2 id="s1-title">Start with the task</h2></div></div>
+        <article class="panel">
+          <p>You ask: <strong>“Write a markdown file called compliments.md in the repo root.”</strong></p>
+          <figure>
+            <div class="diagram" role="img" aria-label="You send a message to the agent. The agent has not touched disk yet.">
+              <div class="trace">
+                <div class="trace-step on"><div class="actor">You</div><div>Send the message.</div></div>
+                <div class="trace-step on"><div class="actor">Agent</div><div>Receives the task through the harness.</div></div>
+                <div class="trace-step"><div class="actor">Disk</div><div>Still unchanged.</div></div>
+              </div>
+            </div>
+            <figcaption>Before anything happens, only your message exists.</figcaption>
+          </figure>
+          <div class="predict">
+            <fieldset><legend>Predict</legend>
+              <p>Who can actually write the file to disk?</p>
+              <label><input type="radio" name="p1" value="right" /> The harness, after interpreting a tool call</label>
+              <label><input type="radio" name="p1" value="wrong" /> The model, directly in its response</label>
+              <label><input type="radio" name="p1" value="wrong" /> The model provider’s servers</label>
+            </fieldset>
+            <div class="feedback" data-feedback="p1"></div>
+          </div>
+          <div class="controls"><button type="button" class="btn" data-next="2">Continue to actors</button></div>
+        </article>
+      </section>
+
+      <section class="stage" id="stage-2" aria-labelledby="s2-title">
+        <div class="section-head"><div><div class="eyebrow">Stage 02</div><h2 id="s2-title">Meet the four actors</h2></div></div>
+        <article class="panel">
+          <figure>
+            <div class="diagram">
+              <div class="layers">
+                <div class="layer env"><div class="layer-label">Environment</div><p>Files, terminal, repo, operating system.</p></div>
+                <div class="layer harness"><div class="layer-label">Harness</div><p>Orchestrates requests, runs tools, sends results back.</p></div>
+                <div class="layer agent"><div class="layer-label">Agent loop</div><p>The useful system you interact with: model + harness behavior.</p></div>
+                <div class="layer model"><div class="layer-label">Model</div><p>Produces text or tool instructions. Probabilistic.</p></div>
+              </div>
+            </div>
+            <figcaption>Nested boundaries stay in the same positions for the rest of the lab.</figcaption>
+          </figure>
+          <div class="misconception">Model ≠ agent. The agent is the loop formed by model, harness, tools, and environment.</div>
+          <div class="predict">
+            <fieldset><legend>Predict</legend>
+              <p>Which part is “the thinking engine”?</p>
+              <label><input type="radio" name="p2" value="right" /> The model</label>
+              <label><input type="radio" name="p2" value="wrong" /> The harness</label>
+              <label><input type="radio" name="p2" value="wrong" /> The environment</label>
+            </fieldset>
+            <div class="feedback" data-feedback="p2"></div>
+          </div>
+          <div class="controls"><button type="button" class="btn secondary" data-goto="1">Back</button><button type="button" class="btn" data-next="3">Continue to trace</button></div>
+        </article>
+      </section>
+
+      <section class="stage" id="stage-3" aria-labelledby="s3-title">
+        <div class="section-head"><div><div class="eyebrow">Stage 03</div><h2 id="s3-title">Trace one task</h2></div><div class="kicker"><output id="traceStatus">Step 0 of 4</output></div></div>
+        <article class="panel">
+          <figure>
+            <div class="diagram">
+              <ol class="trace" id="traceList">
+                <li class="trace-step"><span class="actor">Model</span><span>Returns a tool call: write compliments.md</span></li>
+                <li class="trace-step"><span class="actor">Harness</span><span>Interprets the tool call and executes locally</span></li>
+                <li class="trace-step"><span class="actor">Environment</span><span>File appears on disk</span></li>
+                <li class="trace-step"><span class="actor">Harness</span><span>Sends tool result back to the model</span></li>
+              </ol>
+              <span class="stamp" id="harnessStamp">HARNESS EXECUTED</span>
+            </div>
+            <figcaption>Tool call is an instruction. Execution happens in the harness.</figcaption>
+          </figure>
+          <div class="controls">
+            <button type="button" class="btn" id="traceReveal">Reveal next step</button>
+            <button type="button" class="btn secondary" id="traceReset">Reset trace</button>
+          </div>
+          <div class="predict">
+            <fieldset><legend>Predict</legend>
+              <p>The model response contains file_path and content. Who touches disk?</p>
+              <label><input type="radio" name="p3" value="right" /> The harness</label>
+              <label><input type="radio" name="p3" value="wrong" /> The model</label>
+              <label><input type="radio" name="p3" value="wrong" /> The provider</label>
+            </fieldset>
+            <div class="feedback" data-feedback="p3"></div>
+          </div>
+          <div class="controls"><button type="button" class="btn secondary" data-goto="2">Back</button><button type="button" class="btn" data-next="4">Continue to variance</button></div>
+        </article>
+      </section>
+
+      <section class="stage" id="stage-4" aria-labelledby="s4-title">
+        <div class="section-head"><div><div class="eyebrow">Stage 04</div><h2 id="s4-title">Same request, different continuation</h2></div></div>
+        <article class="panel">
+          <p>Non-determinism is bounded variation at the model boundary. The harness rails stay stable.</p>
+          <figure>
+            <div class="diagram branch" id="branchView">
+              <div class="branch-card on" id="branchA"><b>Run A</b><p>Tool call → write compliments.md → concise final answer.</p></div>
+              <div class="branch-card ghost" id="branchB"><b>Run B</b><p>Tool call → write compliments.md → longer answer with extra suggestions.</p></div>
+            </div>
+            <figcaption>Same instructions. Different sampled continuation.</figcaption>
+          </figure>
+          <div class="controls"><button type="button" class="btn" id="rerunPrompt">Run again</button></div>
+          <div class="predict">
+            <fieldset><legend>Predict</legend>
+              <p>What stays fixed when you rerun the same prompt?</p>
+              <label><input type="radio" name="p4" value="right" /> Harness rules and tool execution path</label>
+              <label><input type="radio" name="p4" value="wrong" /> Exact wording of every model response</label>
+              <label><input type="radio" name="p4" value="wrong" /> Nothing — everything is random chaos</label>
+            </fieldset>
+            <div class="feedback" data-feedback="p4"></div>
+          </div>
+          <div class="controls"><button type="button" class="btn secondary" data-goto="3">Back</button><button type="button" class="btn" data-next="5">Continue to requests</button></div>
+        </article>
+      </section>
+
+      <section class="stage" id="stage-5" aria-labelledby="s5-title">
+        <div class="section-head"><div><div class="eyebrow">Stage 05</div><h2 id="s5-title">Requests inside one turn</h2></div><div class="kicker"><output id="requestCount">Provider requests in this turn: 0</output></div></div>
+        <article class="panel">
+          <figure>
+            <div class="diagram swim" id="swimlane">
+              <div class="lane"><div class="lane-name">Human</div><div class="lane-body"><span class="pill turn-bracket on">TURN</span><span class="pill on">message: write compliments.md</span></div></div>
+              <div class="lane"><div class="lane-name">Harness</div><div class="lane-body"><span class="pill on">assemble context</span><span class="pill on">execute write tool</span></div></div>
+              <div class="lane"><div class="lane-name">Provider</div><div class="lane-body"><span class="pill req1" data-req="1">REQUEST 1 → tool call</span><span class="pill req2" data-req="2">REQUEST 2 → final text</span></div></div>
+              <div class="lane"><div class="lane-name">Environment</div><div class="lane-body"><span class="pill on">compliments.md created</span></div></div>
+            </div>
+            <figcaption>One user message. Two model provider requests. One turn.</figcaption>
+          </figure>
+          <div class="controls"><button type="button" class="btn" id="countRequests">Reveal requests</button></div>
+          <div class="predict">
+            <fieldset><legend>Predict</legend>
+              <p>How many model provider requests are in this turn?</p>
+              <label><input type="radio" name="p5" value="right" /> Two requests, one turn</label>
+              <label><input type="radio" name="p5" value="wrong" /> One request, one turn</label>
+              <label><input type="radio" name="p5" value="wrong" /> Two turns</label>
+            </fieldset>
+            <div class="feedback" data-feedback="p5"></div>
+          </div>
+          <div class="controls"><button type="button" class="btn secondary" data-goto="4">Back</button><button type="button" class="btn" data-next="6">Continue to context</button></div>
+        </article>
+      </section>
+
+      <section class="stage" id="stage-6" aria-labelledby="s6-title">
+        <div class="section-head"><div><div class="eyebrow">Stage 06</div><h2 id="s6-title">Session context viewport</h2></div></div>
+        <article class="panel">
+          <p>A session contains turns. Each request sends a slice of that accumulated material to the model.</p>
+          <figure>
+            <div class="diagram">
+              <div class="context-stack" id="contextStack">
+                <div class="ctx-layer on"><label><input type="checkbox" checked disabled /> system prompt — role and guardrails</label></div>
+                <div class="ctx-layer on"><label><input type="checkbox" checked disabled /> tools — write, read, bash schemas</label></div>
+                <div class="ctx-layer"><label><input type="checkbox" data-ctx="history" /> conversation history — earlier turns</label></div>
+                <div class="ctx-layer"><label><input type="checkbox" data-ctx="scope" /> task scope — repo path, file name</label></div>
+                <div class="ctx-layer on"><label><input type="checkbox" checked disabled /> latest request — write compliments.md</label></div>
+              </div>
+            </div>
+            <figcaption>Toggle optional blocks. Notice what the model would lose without them.</figcaption>
+          </figure>
+          <output id="ctxStatus">Context sent now: system, tools, latest request.</output>
+          <div class="controls">
+            <button type="button" class="btn secondary" id="zoomOut">Zoom out — full map</button>
+            <button type="button" class="btn secondary" id="replayFlow">Replay full flow</button>
+          </div>
+          <div class="synthesis-map" id="synthesisMap" aria-hidden="true">
+            <p><strong>Full cascade for one message</strong></p>
+            <ol>
+              <li>You ask to write <code>compliments.md</code>.</li>
+              <li>Harness assembles context and calls the model provider.</li>
+              <li>Model returns a tool call; harness executes it in the environment.</li>
+              <li>Harness sends the tool result in a second provider request.</li>
+              <li>Model returns final text. One turn completes; the session grows.</li>
+            </ol>
+          </div>
+          <div class="predict synthesis">
+            <fieldset><legend>Final synthesis</legend>
+              <p>Label the full flow: write compliments.md → tool call → harness executes → tool result → final answer.</p>
+              <label><input type="radio" name="p6" value="right" /> 1 turn, 2 requests, harness writes file, session grows</label>
+              <label><input type="radio" name="p6" value="wrong" /> 2 turns because there are 2 requests</label>
+              <label><input type="radio" name="p6" value="wrong" /> model writes file directly in request 1</label>
+            </fieldset>
+            <div class="feedback" data-feedback="p6"></div>
+          </div>
+          <div class="controls"><button type="button" class="btn secondary" data-goto="5">Back</button><button type="button" class="btn secondary" id="resetLab">Reset lab</button></div>
+        </article>
+      </section>
+
+      <section aria-labelledby="follow-title">
+        <div class="section-head"><div><div class="eyebrow">Continue learning</div><h2 id="follow-title">Related labs and notes</h2></div></div>
+        <div class="follow-up">
+          <a href="field-labs.html">All field labs<small>the full bundle</small></a>
+          <a href="turns-lab.html">Turns lab<small>tool call → result loop</small></a>
+          <a href="sessions-context-lab.html">Sessions lab<small>context budget and system prompt</small></a>
+          <a href="mental-models-cascade.html#stage-1">Restart cascade<small>same scenario, fresh pass</small></a>
+        </div>
+        <p class="kicker" style="margin-top:12px;">Obsidian source: KB-AI-Hero concept notes on models, non-determinism, turns, and sessions.</p>
+      </section>
+
+      <footer>The model proposes. The harness coordinates. The environment changes. The session remembers what gets sent forward.</footer>
+    </main>
+    <script>
+      const STORAGE_KEY = "mental-models-cascade:v1";
+      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const stages = [...document.querySelectorAll(".stage")];
+      const navButtons = [...document.querySelectorAll("[data-goto]")];
+      const progress = document.querySelector("#lessonProgress");
+      let currentStage = 1;
+      let traceIndex = 0;
+      let requestRevealed = 0;
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return {};
+          return JSON.parse(raw);
+        } catch { return {}; }
+      }
+      function saveState(patch) {
+        try {
+          const next = { ...loadState(), ...patch };
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+        } catch {}
+      }
+
+      function announce(msg) {
+        const live = document.querySelector("#liveStatus");
+        if (live) live.textContent = msg;
+      }
+
+      function showStage(n) {
+        currentStage = n;
+        stages.forEach(s => s.classList.toggle("active", Number(s.id.replace("stage-", "")) === n));
+        navButtons.forEach(b => b.toggleAttribute("aria-current", Number(b.dataset.goto) === n ? "step" : false));
+        progress.value = n;
+        saveState({ stage: n });
+        announce(`Stage ${n} of 6`);
+        document.querySelector(`#stage-${n}`)?.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "start" });
+      }
+
+      navButtons.forEach(b => b.addEventListener("click", () => showStage(Number(b.dataset.goto))));
+      document.querySelectorAll("[data-next]").forEach(b => b.addEventListener("click", () => showStage(Number(b.dataset.next))));
+
+      document.querySelectorAll(".predict input[type=radio]").forEach(input => {
+        input.addEventListener("change", () => {
+          const fb = document.querySelector(`[data-feedback="${input.name}"]`);
+          const right = input.value === "right";
+          fb.className = `feedback ${right ? "good" : "oops"}`;
+          fb.textContent = right ? "✓ Good. Say why out loud before continuing." : "Not quite. Re-read the diagram above.";
+          announce(fb.textContent);
+          saveState({ [input.name]: input.value });
+        });
+      });
+
+      const saved = loadState();
+      if (saved.stage) showStage(saved.stage);
+      Object.entries(saved).forEach(([k, v]) => {
+        const input = document.querySelector(`.predict input[name="${k}"][value="${v}"]`);
+        if (input) { input.checked = true; input.dispatchEvent(new Event("change")); }
+      });
+
+      const traceSteps = [...document.querySelectorAll("#traceList .trace-step")];
+      const traceStatus = document.querySelector("#traceStatus");
+      const harnessStamp = document.querySelector("#harnessStamp");
+      function updateTrace() {
+        traceSteps.forEach((step, i) => step.classList.toggle("on", i < traceIndex));
+        traceStatus.textContent = `Step ${traceIndex} of ${traceSteps.length}`;
+        harnessStamp.classList.toggle("on", traceIndex >= 2);
+        if (reducedMotion && traceIndex < traceSteps.length) traceIndex = traceSteps.length;
+      }
+      document.querySelector("#traceReveal").addEventListener("click", () => {
+        if (traceIndex < traceSteps.length) traceIndex += 1;
+        updateTrace();
+      });
+      document.querySelector("#traceReset").addEventListener("click", () => { traceIndex = 0; updateTrace(); });
+      updateTrace();
+
+      let runB = false;
+      document.querySelector("#rerunPrompt").addEventListener("click", () => {
+        runB = !runB;
+        document.querySelector("#branchA").classList.toggle("ghost", runB);
+        document.querySelector("#branchB").classList.toggle("on", runB);
+        document.querySelector("#branchB").classList.toggle("ghost", !runB);
+      });
+
+      const reqPills = [...document.querySelectorAll("[data-req]")];
+      const requestCount = document.querySelector("#requestCount");
+      document.querySelector("#countRequests").addEventListener("click", () => {
+        requestRevealed = Math.min(2, requestRevealed + 1);
+        reqPills.forEach(p => p.classList.toggle("on", Number(p.dataset.req) <= requestRevealed));
+        requestCount.textContent = `Provider requests in this turn: ${requestRevealed}`;
+      });
+
+      const ctxChecks = [...document.querySelectorAll("[data-ctx]")];
+      const ctxStatus = document.querySelector("#ctxStatus");
+      function updateContextStatus() {
+        const parts = ["system", "tools", "latest request"];
+        if (document.querySelector("[data-ctx=history]")?.checked) parts.splice(2, 0, "history");
+        if (document.querySelector("[data-ctx=scope]")?.checked) parts.splice(parts.length - 1, 0, "scope");
+        ctxStatus.textContent = `Context sent now: ${parts.join(", ")}.`;
+      }
+      ctxChecks.forEach(c => c.addEventListener("change", updateContextStatus));
+      updateContextStatus();
+
+      const synthesisMap = document.querySelector("#synthesisMap");
+      document.querySelector("#zoomOut").addEventListener("click", () => {
+        const open = synthesisMap.classList.toggle("on");
+        synthesisMap.setAttribute("aria-hidden", open ? "false" : "true");
+        announce(open ? "Full cascade map shown." : "Full cascade map hidden.");
+      });
+
+      document.querySelector("#replayFlow").addEventListener("click", () => {
+        traceIndex = traceSteps.length;
+        requestRevealed = 2;
+        runB = false;
+        updateTrace();
+        reqPills.forEach(p => p.classList.toggle("on", Number(p.dataset.req) <= requestRevealed));
+        requestCount.textContent = `Provider requests in this turn: ${requestRevealed}`;
+        document.querySelector("#branchA").classList.remove("ghost");
+        document.querySelector("#branchB").classList.add("ghost");
+        document.querySelector("#branchB").classList.remove("on");
+        synthesisMap.classList.add("on");
+        synthesisMap.setAttribute("aria-hidden", "false");
+        announce("Replay complete. Trace, requests, and full map are visible.");
+      });
+
+      document.querySelector("#resetLab").addEventListener("click", () => {
+        try { localStorage.removeItem(STORAGE_KEY); } catch {}
+        traceIndex = 0; requestRevealed = 0; runB = false;
+        document.querySelectorAll(".predict input").forEach(i => i.checked = false);
+        document.querySelectorAll(".feedback").forEach(f => { f.textContent = ""; f.className = "feedback"; });
+        reqPills.forEach(p => p.classList.remove("on"));
+        requestCount.textContent = "Provider requests in this turn: 0";
+        ctxChecks.forEach(c => c.checked = false);
+        synthesisMap.classList.remove("on");
+        synthesisMap.setAttribute("aria-hidden", "true");
+        updateContextStatus(); updateTrace();
+        announce("Lab reset.");
+        showStage(1);
+      });
+    </script>
+  </body>
+</html>

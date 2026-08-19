@@ -53,7 +53,13 @@
         <article class="panel quiz"><h3>02 · Brand new session</h3><p>Before you type anything, how much context exists?</p><label><input type="radio" name="q2" value="wrong" /> None at all</label><label><input type="radio" name="q2" value="wrong" /> None until a tool call</label><label><input type="radio" name="q2" value="right" /> Some: the harness has a system prompt</label><div class="feedback" data-feedback="q2"></div></article>
         <article class="panel quiz"><h3>03 · Relevance</h3><p>Why remove irrelevant text?</p><label><input type="radio" name="q3" value="right" /> You pay for it and it distracts the model</label><label><input type="radio" name="q3" value="wrong" /> Only because saving is slower</label><label><input type="radio" name="q3" value="wrong" /> It never matters</label><div class="feedback" data-feedback="q3"></div></article>
       </section>
-      <div class="sticky"><p><strong>Next move:</strong> open one request log and find the system prompt before checking the quiz.</p><button class="reset" id="reset">reset progress</button></div><footer>Context is a budget, not a junk drawer.</footer>
+      <div class="sticky"><p><strong>Next move:</strong> open one request log and find the system prompt before checking the quiz.</p><button class="reset" id="reset">reset progress</button></div>
+      <nav aria-label="All field labs" style="margin-top:48px; border-top:1px solid #343434; padding-top:24px; display:flex; gap:12px; flex-wrap:wrap;">
+        <a href="field-labs.html" style="padding:10px 14px; border:1px solid #f5f5f0; font:.68rem var(--mono); text-decoration:none; color:#f5f5f0; background:#0a0a0a;">← All field labs</a>
+        <a href="turns-lab.html" style="padding:10px 14px; border:1px solid #343434; font:.68rem var(--mono); text-decoration:none; color:#9d9d98;">← Lab 04 — Turns &amp; Requests</a>
+        <a href="mental-models-cascade.html" style="padding:10px 14px; border:1px solid #343434; font:.68rem var(--mono); text-decoration:none; color:#9d9d98;">Lab 06 — Cascade →</a>
+      </nav>
+      <footer>Context is a budget, not a junk drawer.</footer>
     </main>
     <script>
       const key = "sessions-context-lab-progress", checks = [...document.querySelectorAll("[data-check]")], saved = JSON.parse(localStorage.getItem(key) || "{}");
