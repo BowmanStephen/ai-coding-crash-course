@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Turns & Requests — Field Lab</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+    <style>
+      :root {
+        --ink: #f5f5f0; --muted: #9d9d98; --bg: #0a0a0a; --panel: #111;
+        --line: #343434; --red: #ff4a3d; --yellow: #f5c842; --blue: #79a9ff;
+        --green: #b6e878; --mono: "IBM Plex Mono", monospace; --sans: "Space Grotesk", sans-serif;
+      }
+      * { box-sizing: border-box; }
+      * { box-sizing: border-box; }
+      body { margin: 0; color: var(--ink); background: var(--bg); font: 16px/1.5 var(--sans); }
+      button, input { font: inherit; } button { cursor: pointer; }
+      .wrap { width: min(1160px, calc(100% - 40px)); margin: auto; }
+      header { padding: 64px 0 40px; display: flex; justify-content: space-between; gap: 32px; align-items: end; border-bottom: 1px solid var(--line); }
+      .eyebrow { color: var(--red); text-transform: uppercase; letter-spacing: .16em; font: 600 .68rem var(--mono); }
+      h1 { font-size: clamp(3rem, 8vw, 7.2rem); line-height: .88; letter-spacing: -.085em; margin: 14px 0 20px; max-width: 800px; font-weight: 600; }
+      h1 span { color: var(--red); } h2 { margin: 0 0 8px; font-size: 1.7rem; letter-spacing: -.045em; font-weight: 600; } h3 { margin: 0 0 7px; font-size: 1.05rem; }
+      p { color: var(--muted); margin: 7px 0; } strong { color: var(--ink); } code { color: var(--ink); font: .8rem var(--mono); }
+      .badge { border: 1px solid var(--ink); padding: 9px 12px; color: var(--ink); white-space: nowrap; font: .72rem var(--mono); transform: rotate(-2deg); }
+      .hero { display: grid; grid-template-columns: 1.45fr .75fr; gap: 1px; margin: 28px 0 0; background: var(--line); border: 1px solid var(--line); }
+      .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 0; padding: 24px; }
+      .hero .panel { border: 0; } .north-star { background: var(--ink); color: var(--bg); }
+      .north-star p, .north-star strong { color: #4e4e4b; } .north-star .eyebrow { color: var(--red); }
+      .north-star .big { color: var(--bg); font-size: 2.8rem; font-weight: 600; line-height: 1; letter-spacing: -.07em; }
+      .progress { height: 8px; background: #282828; overflow: hidden; margin: 16px 0 8px; }
+      #bar { display: block; height: 100%; width: 0%; background: var(--red); transition: width .35s ease; }
+      .progress-line { display: flex; justify-content: space-between; color: var(--muted); font: .7rem var(--mono); }
+      .section-head { display:flex; align-items: end; justify-content: space-between; gap: 14px; margin: 54px 0 14px; }
+      .kicker { color: var(--muted); font: .72rem var(--mono); }
+      .missions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); }
+      .mission { position: relative; padding: 24px; min-height: 250px; border: 0; }
+      .mission:after { content: ""; position: absolute; top: 0; right: 0; width: 28px; height: 28px; background: var(--red); }
+      .mission:nth-child(2):after { background: var(--yellow); } .mission:nth-child(3):after { background: var(--blue); }
+      .num { display: grid; place-items: center; width: 38px; height: 38px; color: var(--bg); background: var(--red); font: 600 .78rem var(--mono); margin-bottom: 22px; }
+      .mission:nth-child(2) .num { background: var(--yellow); } .mission:nth-child(3) .num { background: var(--blue); }
+      .check { display: flex; gap: 10px; align-items: start; margin-top: 20px; color: var(--muted); font: .78rem var(--mono); }
+      .check input { appearance: none; flex: 0 0 19px; width: 19px; height: 19px; border: 1px solid #666; margin: 1px 0 0; }
+      .check input:checked { border-color: var(--green); background: var(--green); box-shadow: inset 0 0 0 4px var(--panel); }
+      .check:has(input:checked) { color: var(--green); text-decoration: line-through; }
+      .command { display: flex; gap: 8px; margin-top: 18px; background: var(--bg); border: 1px solid var(--line); padding: 11px 12px; align-items: center; }
+      .copy { margin-left: auto; background: transparent; color: var(--ink); border: 1px solid var(--line); padding: 4px 8px; font: .68rem var(--mono); }
+      .copy:hover, .primary:hover { background: var(--ink); color: var(--bg); }
+      .flow-panel { display: grid; grid-template-columns: 1.2fr .8fr; gap: 28px; align-items: center; }
+      .mermaid { background: #0d0d0d; border: 1px solid var(--line); padding: 12px; min-height: 280px; display: grid; place-items: center; }
+      .mermaid .edgeLabel, .mermaid .edgeLabel .label, .mermaid .edgeLabel span, .mermaid .edgeLabel p { background: var(--bg) !important; color: var(--ink) !important; }
+      .mermaid .edgeLabel rect { fill: var(--bg) !important; stroke: none !important; }
+      .mermaid .flowchart-link { stroke: var(--ink) !important; }
+      .concepts { display: grid; gap: 1px; background: var(--line); border: 1px solid var(--line); }
+      .concept { border-left: 5px solid var(--red); background: var(--panel); padding: 14px 16px; }
+      .concept:nth-child(2) { border-color: var(--yellow); } .concept:nth-child(3) { border-color: var(--blue); } .concept:nth-child(4) { border-color: var(--green); }
+      .concept b { display:block; } .concept p { font-size: .88rem; margin: 2px 0 0; }
+      .replay { margin-top: 0; }
+      .primary { border: 1px solid var(--ink); color: var(--ink); background: transparent; padding: 9px 13px; font: 600 .72rem var(--mono); }
+      .timeline { display:grid; gap: 0; margin-top: 17px; border-top: 1px solid var(--line); }
+      .beat { display: grid; grid-template-columns: 35px 1fr; gap: 12px; align-items: center; opacity: .35; transition: .25s; padding: 12px 0; border-bottom: 1px solid var(--line); }
+      .beat.on { opacity: 1; } .dot { width: 27px; height:27px; border: 1px solid var(--muted); display:grid; place-items:center; font: .7rem var(--mono); color: var(--ink); }
+      .beat.on .dot { border-color: var(--red); background: var(--red); color: var(--bg); } .beat small { color:var(--muted); }
+      .quiz-grid { display:grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); }
+      .quiz { min-height: 250px; border: 0; } .quiz label { display:block; margin: 9px 0; padding: 9px 10px; border: 1px solid var(--line); color: var(--muted); cursor:pointer; font-size: .9rem; }
+      .quiz label:hover { border-color: var(--ink); color: var(--ink); } .quiz input { margin-right: 7px; accent-color: var(--red); }
+      .feedback { min-height: 24px; font: .75rem var(--mono); margin-top: 8px; } .good { color: var(--green); } .oops { color: var(--red); }
+      .sticky { position: sticky; bottom: 14px; z-index: 5; margin: 54px 0 15px; background: var(--ink); color: var(--bg); border: 0; padding: 12px 15px; display:flex; justify-content:space-between; align-items:center; gap: 12px; }
+      .sticky p { color: #4e4e4b; margin: 0; font-size: .9rem; } .sticky strong { color: var(--bg); } .reset { background:none; border:0; color: #4e4e4b; text-decoration:underline; font: .68rem var(--mono); }
+      footer { color: #666; text-align:center; padding: 12px 0 42px; font: .7rem var(--mono); }
+      @media (max-width: 800px) { header, .hero, .flow-panel { display:block; } header .badge { display:inline-block; margin-top: 20px; } .missions, .quiz-grid { grid-template-columns: 1fr; } .panel { margin-top: 1px; } .mermaid { margin-bottom: 18px; overflow:auto; } .section-head { align-items: start; flex-direction: column; } .hero { background: transparent; border: 0; } }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+      <header>
+        <div>
+          <div class="eyebrow">AI coding crash course · field lab 04</div>
+          <h1>See the invisible<br /><span>conversation engine.</span></h1>
+          <p>A low-friction companion for the lesson: run the experiments yourself, then use this to make the invisible bits click.</p>
+        </div>
+        <div class="badge">🧠 ADHD mode: one mission at a time</div>
+      </header>
+
+      <section class="hero">
+        <div class="panel north-star">
+          <div class="eyebrow">North-star mental model</div>
+          <div class="big">turn ≠ request</div>
+          <p>A <strong>turn</strong> is the whole user-to-agent cycle. It can contain several <strong>model provider requests</strong> when the harness needs tools or background work.</p>
+        </div>
+        <div class="panel">
+          <h2>Mission control</h2>
+          <p>Finish the hands-on missions and unlock the quiz.</p>
+          <div class="progress"><span id="bar"></span></div>
+          <div class="progress-line"><span id="progressText">0 of 7 checkpoints</span><span id="percent">0%</span></div>
+        </div>
+      </section>
+
+      <div class="section-head"><div><div class="eyebrow">Do, notice, explain</div><h2>Three tiny missions</h2></div><div class="kicker">Keep a terminal open beside this page.</div></div>
+      <section class="missions">
+        <article class="panel mission">
+          <div class="num">01</div><h3>Put on your lab coat</h3>
+          <p>Start the logger. Choose your coding agent/provider, then copy the exact command it prints into a <strong>new terminal</strong>.</p>
+          <div class="command"><code>npm run request-logger</code><button class="copy" data-copy="npm run request-logger">copy</button></div>
+          <label class="check"><input type="checkbox" data-check="logger" /> I started the logger and launched the printed agent command.</label>
+        </article>
+        <article class="panel mission">
+          <div class="num">02</div><h3>Catch a hello</h3>
+          <p>Say <strong>hello</strong> to your agent. Refresh <code>request-logger/logs</code>. Open the newest <code>.md</code> file and scroll.</p>
+          <p>Find the system prompt, your hello, and the tiny response at the bottom.</p>
+          <label class="check"><input type="checkbox" data-check="hello" /> I found my message and the agent response in a log.</label>
+        </article>
+        <article class="panel mission">
+          <div class="num">03</div><h3>Make the harness work</h3>
+          <p>Try <strong>“tell me my hair looks nice”</strong>, then ask it to write <code>compliments.md</code> in the repo root.</p>
+          <p>Refresh logs again. Look for a tool call, then a later tool result.</p>
+          <label class="check"><input type="checkbox" data-check="tool" /> I saw the tool call → result → final answer loop.</label>
+        </article>
+      </section>
+
+      <div class="section-head"><div><div class="eyebrow">Make it visible</div><h2>One turn, two round trips</h2></div><button class="primary replay" id="replay">▶ Replay the flow</button></div>
+      <section class="panel flow-panel">
+        <div class="mermaid">
+flowchart LR
+  U([You]) -->|message| H[Harness]
+  H -->|request 1: history + tools| M[(Model provider)]
+  M -->|tool call: write| H
+  H -->|executes locally| E[Environment]
+  E -->|tool result| H
+  H -->|request 2: tool result| M
+  M -->|final text| H
+  H -->|answer| U
+  classDef you fill:#f5f5f0,stroke:#f5f5f0,color:#0a0a0a
+  classDef model fill:#ff4a3d,stroke:#ff4a3d,color:#0a0a0a
+  classDef local fill:#f5c842,stroke:#f5c842,color:#0a0a0a
+  class U you
+  class M model
+  class H,E local
+        </div>
+        <div>
+          <div class="eyebrow">Narrated replay</div>
+          <div class="timeline" id="timeline">
+            <div class="beat"><div class="dot">1</div><div><strong>You ask</strong><br /><small>“Write me a compliments file.”</small></div></div>
+            <div class="beat"><div class="dot">2</div><div><strong>Model calls a tool</strong><br /><small>It returns file_path + content — not a file.</small></div></div>
+            <div class="beat"><div class="dot">3</div><div><strong>Harness executes</strong><br /><small>Local code writes to the environment.</small></div></div>
+            <div class="beat"><div class="dot">4</div><div><strong>Tool result goes back</strong><br /><small>A second request gives the model the outcome.</small></div></div>
+            <div class="beat"><div class="dot">5</div><div><strong>Turn ends</strong><br /><small>The agent says: “Done!”</small></div></div>
+          </div>
+        </div>
+      </section>
+
+      <div class="section-head"><div><div class="eyebrow">Sticky-note version</div><h2>Four words to keep</h2></div></div>
+      <section class="concepts">
+        <div class="concept"><b>Model provider request</b><p>One round trip: request out, response back.</p></div>
+        <div class="concept"><b>Tool call</b><p>The model’s instruction to use a tool. It is not the execution.</p></div>
+        <div class="concept"><b>Tool result</b><p>The harness’s output after it executes the tool.</p></div>
+        <div class="concept"><b>Turn</b><p>The entire cycle from your message to the agent’s answer.</p></div>
+      </section>
+
+      <div class="section-head"><div><div class="eyebrow">Check your mental model</div><h2>Three-question boss fight</h2></div><div class="kicker">Guess first. Then reveal.</div></div>
+      <section class="quiz-grid">
+        <article class="panel quiz"><h3>01 · File writing</h3><p>You ask for a file, the agent calls <code>write</code>, then says done. How many?</p>
+          <label><input type="radio" name="q1" value="right" /> Two requests, one turn</label><label><input type="radio" name="q1" value="wrong" /> Two turns</label><label><input type="radio" name="q1" value="wrong" /> One request</label><div class="feedback" data-feedback="q1"></div></article>
+        <article class="panel quiz"><h3>02 · Who writes?</h3><p>The response has <code>file_path</code> and <code>content</code>. Who touches disk?</p>
+          <label><input type="radio" name="q2" value="right" /> The harness</label><label><input type="radio" name="q2" value="wrong" /> The model</label><label><input type="radio" name="q2" value="wrong" /> The provider</label><div class="feedback" data-feedback="q2"></div></article>
+        <article class="panel quiz"><h3>03 · Memory</h3><p>What does the harness send on each new request?</p>
+          <label><input type="radio" name="q3" value="right" /> The full history so far</label><label><input type="radio" name="q3" value="wrong" /> Only the newest message</label><label><input type="radio" name="q3" value="wrong" /> Only a summary</label><div class="feedback" data-feedback="q3"></div></article>
+      </section>
+
+      <div class="sticky"><p><strong>Next move:</strong> complete Mission 01, then tell your agent “hello.” Come back when you have a log open.</p><button class="reset" id="reset">reset progress</button></div>
+      <footer>Built for curious humans, busy parents, and side quests. Your job is to notice one thing at a time.</footer>
+    </main>
+    <script>
+      mermaid.initialize({ startOnLoad: true, theme: "base", themeVariables: { background: "#0d0d0d", primaryTextColor: "#0a0a0a", secondaryTextColor: "#0a0a0a", tertiaryTextColor: "#f5f5f0", textColor: "#f5f5f0", lineColor: "#f5f5f0", edgeLabelBackground: "#0d0d0d", fontFamily: "IBM Plex Mono, monospace", fontSize: "16px" } });
+      const checks = [...document.querySelectorAll("[data-check]")], key = "turns-lab-progress";
+      const saved = JSON.parse(localStorage.getItem(key) || "{}");
+      checks.forEach(c => { c.checked = !!saved[c.dataset.check]; c.addEventListener("change", () => { saved[c.dataset.check] = c.checked; localStorage.setItem(key, JSON.stringify(saved)); update(); }); });
+      function update() { const done = checks.filter(c => c.checked).length + [...document.querySelectorAll(".quiz input:checked")].filter(x => x.value === "right").length; const total = 7; document.querySelector("#bar").style.width = `${done / total * 100}%`; document.querySelector("#progressText").textContent = `${done} of ${total} checkpoints`; document.querySelector("#percent").textContent = `${Math.round(done / total * 100)}%`; }
+      document.querySelectorAll(".copy").forEach(b => b.addEventListener("click", async () => { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = "copied ✓"; setTimeout(() => b.textContent = "copy", 1400); }));
+      document.querySelectorAll(".quiz input").forEach(input => input.addEventListener("change", () => { const feedback = document.querySelector(`[data-feedback="${input.name}"]`); const right = input.value === "right"; feedback.className = `feedback ${right ? "good" : "oops"}`; feedback.textContent = right ? "✓ Nice. Say the reason out loud." : "Not quite — reread the sticky-note version above."; update(); }));
+      document.querySelector("#replay").addEventListener("click", () => { const beats = [...document.querySelectorAll(".beat")]; beats.forEach(b => b.classList.remove("on")); beats.forEach((b, i) => setTimeout(() => b.classList.add("on"), i * 520)); });
+      document.querySelector("#reset").addEventListener("click", () => { localStorage.removeItem(key); checks.forEach(c => c.checked = false); document.querySelectorAll(".quiz input").forEach(i => i.checked = false); document.querySelectorAll(".feedback").forEach(f => f.textContent = ""); update(); });
+      update();
+    </script>
+  </body>
+</html>
